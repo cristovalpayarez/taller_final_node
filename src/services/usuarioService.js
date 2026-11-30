@@ -47,6 +47,32 @@ class UsuarioService {
     }
   }
 
+  // Lista las personas activas CON sus telefonos y perfiles sociales en una sola respuesta.
+  // Hace 3 consultas (usuarios, telefonos, perfiles) y las une en memoria; la usa srv-reportes.
+  async listarCompleto() {
+    try {
+      const usuarios = await this.listar();
+      const porId = new Map(usuarios.map(u => [u.id, u]));
+
+      const telefonos = await this.#telefonoService.listar();
+      telefonos.forEach(t => {
+        const dueno = porId.get(t.toJSON().usuarioId);
+        if (dueno) dueno.agregarTelefono(t);
+      });
+
+      const perfiles = await this.#perfilSocialService.listar();
+      perfiles.forEach(p => {
+        const dueno = porId.get(p.toJSON().usuarioId);
+        if (dueno) dueno.agregarPerfilSocial(p);
+      });
+
+      return usuarios;
+    } catch (error) {
+      registrarError('UsuarioService.listarCompleto', error);
+      throw error;
+    }
+  }
+
   // Obtiene el detalle completo de un usuario, incluyendo sus telefonos y perfiles sociales
   async obtenerDetalle(id) {
     try {

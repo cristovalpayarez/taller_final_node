@@ -13,6 +13,17 @@ function aFechaDeCalendario(valor) {
   return partes ? new Date(Number(partes[1]), Number(partes[2]) - 1, Number(partes[3])) : new Date(valor);
 }
 
+// Devuelve la fecha como texto aaaa-mm-dd (sin hora ni zona horaria), igual en cualquier servidor.
+// Un Date que viene de PostgreSQL es medianoche local, por eso se leen sus partes locales.
+function aTextoFecha(valor) {
+  if (valor instanceof Date) {
+    const mm = String(valor.getMonth() + 1).padStart(2, '0');
+    const dd = String(valor.getDate()).padStart(2, '0');
+    return `${valor.getFullYear()}-${mm}-${dd}`;
+  }
+  return typeof valor === 'string' ? valor.slice(0, 10) : valor;
+}
+
 class Usuario {
   #id = null;
   #primerNombre = null;
@@ -196,7 +207,7 @@ class Usuario {
       primerApellido: this.#primerApellido,
       segundoApellido: this.#segundoApellido,
       nombreCompleto: this.getNombreCompleto(),
-      fechaNacimiento: this.fechaNacimiento,
+      fechaNacimiento: aTextoFecha(this.#fechaNacimiento),
       edad: this.edad,
       ciudadDomicilio: this.#ciudadDomicilio,
       estado: this.#estado,
