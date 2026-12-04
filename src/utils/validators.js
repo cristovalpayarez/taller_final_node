@@ -37,4 +37,11 @@ function validarVerificacion(d) {
   return errores;
 }
 
-module.exports = { validarRegistro, validarLogin, validarCorreo, validarVerificacion };
+function validarCodigoOAuth(d) {
+  if (typeof d.codigo !== 'string' || d.codigo.trim().length < 16) {
+    return [errorCampo('codigo', 'Debe enviar el codigo OAuth valido')];
+  }
+  return [];
+}
+
+module.exports = { validarRegistro, validarLogin, validarCorreo, validarVerificacion, validarCodigoOAuth };

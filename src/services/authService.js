@@ -1,38 +1,23 @@
-// Inicio de sesion con correo y contrasena, y consulta del perfil.
+// Contexto del PATRON STRATEGY para el inicio de sesion por credenciales y consulta de perfil.
 const Cuenta = require('../models/Cuenta');
-const { generarHash, verificarPassword } = require('../utils/password');
+const EstrategiaCorreo = require('../strategies/EstrategiaCorreo');
 const { crearError, registrarError } = require('../utils/helpers');
 
 class AuthService {
   #cuentas;
-  #senuelo = null;
+  #estrategias;
 
-  constructor({ cuentas }) {
+  constructor({ cuentas, estrategiaCorreo = new EstrategiaCorreo({ cuentas }) }) {
     this.#cuentas = cuentas;
+    this.#estrategias = new Map([[estrategiaCorreo.nombre, estrategiaCorreo]]);
   }
 
-  // Con un correo inexistente se compara contra un hash senuelo, para que la respuesta
-  // tarde lo mismo y no revele que correos existen.
-  async #obtenerSenuelo() {
-    if (!this.#senuelo) this.#senuelo = await generarHash('cuenta-inexistente');
-    return this.#senuelo;
-  }
-
-  // Devuelve la Cuenta (sin datos sensibles). 401 si correo o clave fallan (mismo mensaje);
-  // 403 si la clave es correcta pero la cuenta no esta verificada.
-  async autenticar(correo, password) {
+  // Autentica usando la estrategia registrada (por defecto "correo")
+  async autenticar(correo, password, metodo = 'correo') {
     try {
-      const fila = await this.#cuentas.buscarPorCorreo(correo);
-      const hash = fila?.password_hash || (await this.#obtenerSenuelo());
-      const coincide = await verificarPassword(password, hash);
-
-      if (!fila || !fila.password_hash || !coincide) {
-        throw crearError('Correo o contrasena incorrectos', 401);
-      }
-      if (!fila.verificada) {
-        throw crearError('La cuenta aun no esta verificada. Revise su correo', 403);
-      }
-      return new Cuenta(fila.id, fila.correo, fila.nombre, true);
+      const estrategia = this.#estrategias.get(metodo);
+      if (!estrategia) throw crearError('Metodo de autenticacion no soportado', 400);
+      return await estrategia.autenticar({ correo, password });
     } catch (error) {
       registrarError('AuthService.autenticar', error);
       throw error;

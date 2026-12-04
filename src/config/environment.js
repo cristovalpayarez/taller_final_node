@@ -23,6 +23,22 @@ const environment = {
     minutosVigencia: 15, // vencimiento del codigo
     maximoIntentos: 5
   },
+  oauth: {
+    baseUrl: (process.env.OAUTH_BASE_URL || '').replace(/\/+$/, ''),
+    appRedirectUrl: process.env.APP_REDIRECT_URL || '/api/auth/oauth/resultado',
+    minutosVigenciaState: 10,
+    minutosVigenciaCodigo: 5,
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID || '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+      callbackUrl: process.env.GOOGLE_CALLBACK_URL || ''
+    },
+    facebook: {
+      appId: process.env.FACEBOOK_APP_ID || '',
+      appSecret: process.env.FACEBOOK_APP_SECRET || '',
+      callbackUrl: process.env.FACEBOOK_CALLBACK_URL || ''
+    }
+  },
   cors: {
     origenes: (process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean)
   }

@@ -1,4 +1,4 @@
-// Codigos de verificacion: aleatorios (crypto), de un solo uso y guardados SOLO como hash.
+// Codigos y tokens aleatorios (crypto), de un solo uso y guardados SOLO como hash.
 const crypto = require('crypto');
 
 // 6 digitos con ceros a la izquierda
@@ -17,4 +17,13 @@ function codigoCoincide(codigo, cuentaId, hashGuardado) {
   return calculado.length === esperado.length && crypto.timingSafeEqual(calculado, esperado);
 }
 
-module.exports = { generarCodigo, hashCodigo, codigoCoincide };
+// Token hexadecimal criptograficamente seguro (para state y codigo OAuth de un solo uso)
+function generarTokenAleatorio(bytes = 32) {
+  return crypto.randomBytes(bytes).toString('hex');
+}
+
+function hashSha256(valor) {
+  return crypto.createHash('sha256').update(String(valor), 'utf8').digest('hex');
+}
+
+module.exports = { generarCodigo, hashCodigo, codigoCoincide, generarTokenAleatorio, hashSha256 };

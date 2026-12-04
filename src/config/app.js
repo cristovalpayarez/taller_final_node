@@ -7,6 +7,9 @@ const errorHandler = require('../middleware/errorHandler');
 
 const app = express();
 
+// Render/Vercel actuan como proxy inverso HTTPS; esto permite detectar el protocolo real en req.protocol
+app.set('trust proxy', 1);
+
 app.use(cors(environment.cors.origenes.length ? { origin: environment.cors.origenes } : {}));
 app.use(express.json());
 
