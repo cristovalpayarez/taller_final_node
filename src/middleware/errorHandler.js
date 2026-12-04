@@ -4,6 +4,10 @@
 function errorHandler(err, req, res, next) {
   console.error('Error capturado:', err.message);
 
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'El cuerpo de la peticion no es un JSON valido', detalles: [] });
+  }
+
   // Errores de negocio lanzados por los services (ya traen su statusCode)
   if (err.statusCode) {
     return res.status(err.statusCode).json({ error: err.message, detalles: err.detalles || [] });
