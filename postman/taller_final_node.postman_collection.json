@@ -1,0 +1,385 @@
+{
+  "info": {
+    "name": "Taller Final Node.js - Gestion de Personal (Render)",
+    "description": "Coleccion completa para probar los 3 microservicios desplegados en Render (casos exitosos y errores controlados).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "AUTH_URL", "value": "https://srv-autenticacion-bd1s.onrender.com" },
+    { "key": "GESTION_URL", "value": "https://taller-final-node-srnb.onrender.com" },
+    { "key": "REPORTES_URL", "value": "https://srv-reportes-31zx.onrender.com" },
+    { "key": "TOKEN", "value": "" },
+    { "key": "CORREO_PRUEBA", "value": "cristobalpayares910@gmail.com" },
+    { "key": "PASSWORD_PRUEBA", "value": "CAMBIAR_POR_CLAVE_DE_PRUEBA" },
+    { "key": "OAUTH_CODE", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. srv-autenticacion",
+      "item": [
+        {
+          "name": "Estado del servicio (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{AUTH_URL}}/"
+          }
+        },
+        {
+          "name": "Registro - datos invalidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"no-es-correo\",\n  \"password\": \"123\",\n  \"nombre\": \"\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "Registro - correo nuevo (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"nuevo.usuario@ejemplo.com\",\n  \"password\": \"ClavePrueba123\",\n  \"nombre\": \"Usuario Nuevo\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "Registro - correo duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{CORREO_PRUEBA}}\",\n  \"password\": \"ClavePrueba123\",\n  \"nombre\": \"Duplicado\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/registro"
+          }
+        },
+        {
+          "name": "Verificar correo con codigo (200 / 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"nuevo.usuario@ejemplo.com\",\n  \"codigo\": \"000000\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/verificar"
+          }
+        },
+        {
+          "name": "Reenviar verificacion (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"nuevo.usuario@ejemplo.com\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/reenviar-verificacion"
+          }
+        },
+        {
+          "name": "Login - credenciales incorrectas (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{CORREO_PRUEBA}}\",\n  \"password\": \"ClaveIncorrecta999\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login - cuenta verificada (200, guarda TOKEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.token) {",
+                  "  pm.collectionVariables.set('TOKEN', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{CORREO_PRUEBA}}\",\n  \"password\": \"{{PASSWORD_PRUEBA}}\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Perfil autenticado (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{AUTH_URL}}/api/auth/perfil"
+          }
+        },
+        {
+          "name": "OAuth - canjear codigo por JWT (200 / 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.token) {",
+                  "  pm.collectionVariables.set('TOKEN', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{OAUTH_CODE}}\"\n}"
+            },
+            "url": "{{AUTH_URL}}/api/auth/oauth/token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. srv-gestion",
+      "item": [
+        {
+          "name": "Estado del servicio (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{GESTION_URL}}/"
+          }
+        },
+        {
+          "name": "Listar usuarios sin token (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{GESTION_URL}}/api/usuarios"
+          }
+        },
+        {
+          "name": "Listar usuarios activos (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/usuarios"
+          }
+        },
+        {
+          "name": "Listar usuarios completo para reporte (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/usuarios/completo"
+          }
+        },
+        {
+          "name": "Obtener usuario por ID (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/usuarios/1"
+          }
+        },
+        {
+          "name": "Obtener usuario inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/usuarios/99999"
+          }
+        },
+        {
+          "name": "Crear usuario valido (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"primerNombre\": \"Camila\",\n  \"segundoNombre\": \"Andrea\",\n  \"primerApellido\": \"Torres\",\n  \"segundoApellido\": \"Mejia\",\n  \"fechaNacimiento\": \"1998-05-20\",\n  \"ciudadDomicilio\": \"Pereira\"\n}"
+            },
+            "url": "{{GESTION_URL}}/api/usuarios"
+          }
+        },
+        {
+          "name": "Crear usuario - fecha futura (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"primerNombre\": \"Ana\",\n  \"primerApellido\": \"Ruiz\",\n  \"fechaNacimiento\": \"2099-01-01\",\n  \"ciudadDomicilio\": \"Cali\"\n}"
+            },
+            "url": "{{GESTION_URL}}/api/usuarios"
+          }
+        },
+        {
+          "name": "Crear usuario - JSON mal formado (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{mal json"
+            },
+            "url": "{{GESTION_URL}}/api/usuarios"
+          }
+        },
+        {
+          "name": "Actualizar usuario (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"primerNombre\": \"Laura\",\n  \"segundoNombre\": \"Marcela\",\n  \"primerApellido\": \"Gomez\",\n  \"segundoApellido\": \"Ruiz\",\n  \"fechaNacimiento\": \"1995-03-14\",\n  \"ciudadDomicilio\": \"Medellin\"\n}"
+            },
+            "url": "{{GESTION_URL}}/api/usuarios/1"
+          }
+        },
+        {
+          "name": "Eliminar usuario - borrado logico (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/usuarios/5"
+          }
+        },
+        {
+          "name": "Listar telefonos (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/telefonos"
+          }
+        },
+        {
+          "name": "Crear telefono (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroTelefono\": \"+573112223344\",\n  \"tipoTelefono\": \"Celular\",\n  \"usuarioId\": 1,\n  \"activo\": 1\n}"
+            },
+            "url": "{{GESTION_URL}}/api/telefonos"
+          }
+        },
+        {
+          "name": "Listar redes sociales (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/redes-sociales"
+          }
+        },
+        {
+          "name": "Crear red social (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"X\",\n  \"url\": \"https://x.com\"\n}"
+            },
+            "url": "{{GESTION_URL}}/api/redes-sociales"
+          }
+        },
+        {
+          "name": "Eliminar red social con perfiles (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/redes-sociales/1"
+          }
+        },
+        {
+          "name": "Listar perfiles sociales (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{GESTION_URL}}/api/perfiles-sociales"
+          }
+        },
+        {
+          "name": "Crear perfil social duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"redSocialId\": 1,\n  \"usuarioId\": 1,\n  \"urlPerfil\": \"https://instagram.com/laura.gomez\"\n}"
+            },
+            "url": "{{GESTION_URL}}/api/perfiles-sociales"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. srv-reportes",
+      "item": [
+        {
+          "name": "Estado del servicio (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{REPORTES_URL}}/"
+          }
+        },
+        {
+          "name": "Descargar PDF sin token (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{REPORTES_URL}}/api/reportes/personas"
+          }
+        },
+        {
+          "name": "Descargar PDF de personas (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "url": "{{REPORTES_URL}}/api/reportes/personas"
+          }
+        }
+      ]
+    }
+  ]
+}

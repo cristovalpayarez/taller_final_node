@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS personal_management.perfil_social (
 );
 
 -- ---------- Datos de ejemplo (ficticios) ----------
+TRUNCATE personal_management.perfil_social,
+         personal_management.telefono,
+         personal_management.red_social,
+         personal_management.usuario
+RESTART IDENTITY CASCADE;
+
 INSERT INTO personal_management.usuario
  (primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, fecha_nacimiento, ciudad_domicilio) VALUES
  ('Laura',  'Marcela', 'Gómez',    'Ruiz',  '1995-03-14', 'Medellín'),
